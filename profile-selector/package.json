@@ -1,0 +1,16 @@
+{
+  "name": "profile-selector",
+  "version": "1.0.0",
+  "description": "GitHub profile selector for multi-account SSH",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": ["github", "ssh", "profile"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "inquirer": "^13.4.0"
+  }
+}

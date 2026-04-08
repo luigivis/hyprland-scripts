@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+set -e
+
+MON_PRIMARY="eDP-1"
+MON_SECONDARY="HDMI-A-1"
+
+usage() {
+    cat << EOF
+set-video-wallpaper-hyprland - Set video wallpaper on Hyprland monitors
+
+USAGE:
+    set-video-wallpaper [OPTIONS] <video_path>
+
+OPTIONS:
+    -h, --help              Show this help
+    -p, --primary           Only primary monitor (eDP-1)
+    -s, --secondary         Only secondary monitor (HDMI-A-1)
+    --kill                  Stop all mpvpaper instances
+
+EXAMPLES:
+    set-video-wallpaper ~/Videos/wallpaper.mp4
+    set-video-wallpaper -p ~/Videos/wallpaper.mp4
+    set-video-wallpaper --kill
+EOF
+}
+
+kill_all() {
+    pkill -f mpvpaper 2>/dev/null || true
+    echo "All mpvpaper instances stopped"
+}
+
+start_wallpaper() {
+    local monitor="$1"
+    local video="$2"
+    
+    if [ ! -f "$video" ]; then
+        echo "Error: Video file not found: $video"
+        exit 1
+    fi
+    
+    mpvpaper -f -o "no-audio loop" "$monitor" "$video" &>/dev/null &
+}
+
+main() {
+    case "${1:-}" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        --kill)
+            kill_all
+            exit 0
+            ;;
+    esac
+    
+    local video_path=""
+    local only_primary=false
+    local only_secondary=false
+    
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            -p|--primary)
+                only_primary=true
+                ;;
+            -s|--secondary)
+                only_secondary=true
+                ;;
+            *)
+                video_path="$1"
+                ;;
+        esac
+        shift
+    done
+    
+    if [ -z "$video_path" ]; then
+        usage
+        exit 1
+    fi
+    
+    kill_all
+    
+    if [ "$only_primary" = true ]; then
+        start_wallpaper "$MON_PRIMARY" "$video_path"
+    elif [ "$only_secondary" = true ]; then
+        start_wallpaper "$MON_SECONDARY" "$video_path"
+    else
+        start_wallpaper "$MON_PRIMARY" "$video_path"
+        sleep 0.5
+        start_wallpaper "$MON_SECONDARY" "$video_path"
+    fi
+    
+    echo "Video wallpaper started: $video_path"
+}
+
+main "$@"
